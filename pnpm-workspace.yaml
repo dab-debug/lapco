@@ -1,0 +1,16 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "services/*"
+allowBuilds:
+  esbuild: true
+packageExtensions:
+  next@*:
+    peerDependencies:
+      "@types/react": "^19.0.0"
+      "@types/react-dom": "^19.0.0"
+    peerDependenciesMeta:
+      "@types/react":
+        optional: true
+      "@types/react-dom":
+        optional: true
