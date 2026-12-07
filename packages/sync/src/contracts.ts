@@ -15,6 +15,7 @@ export interface SyncEvent<TPayload = unknown> {
 
 export type OutboxStatus =
   | "pending"
+  | "retryable" // pending, but waiting out a backoff delay (SqliteOutbox reports this)
   | "syncing"
   | "synced"
   | "failed";
@@ -38,6 +39,13 @@ export interface LocalOutbox {
     serverRevision: number
   ): Promise<void>;
 
+  /** Transient problem (offline, timeout, server busy): keep the event and retry later. */
+  markRetryable(
+    operationId: string,
+    message: string
+  ): Promise<void>;
+
+  /** Permanent problem: the event stays visible and blocks later events until recovered. */
   markFailed(
     operationId: string,
     message: string
@@ -53,4 +61,26 @@ export interface SyncTransport {
     accepted: true;
     serverRevision: number;
   }>;
+}
+
+/** What the server says about one event (see processSyncEvent). */
+export type SyncResult =
+  | { status: "accepted"; serverRevision: number }
+  | { status: "duplicate"; serverRevision: number }
+  | { status: "rejected"; code: string; message: string; retryable: boolean };
+
+/**
+ * Thrown by a SyncTransport when the server rejects an event.
+ * Anything else a transport throws (offline, timeout, 5xx) is treated as transient.
+ */
+export class SyncRejectedError extends Error {
+  readonly code: string;
+  readonly retryable: boolean;
+
+  constructor(code: string, message: string, retryable: boolean) {
+    super(`${code}: ${message}`);
+    this.name = "SyncRejectedError";
+    this.code = code;
+    this.retryable = retryable;
+  }
 }
