@@ -13,6 +13,10 @@
   "types": "./src/contracts.ts",
   "exports": {
     ".": "./src/contracts.ts",
-    "./engine": "./src/sync-engine.ts"
+    "./engine": "./src/sync-engine.ts",
+    "./transport": "./src/http-transport.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7"
   }
 }

@@ -1,4 +1,4 @@
-// Shared test helpers: real SQLite (node:sqlite) with migrations 001-007 applied the same
+// Shared test helpers: real SQLite (node:sqlite) with migrations 001-008 applied the same
 // way the mobile app applies them (scripts/generate-mobile-migrations.mjs strips the
 // outer PRAGMA/BEGIN/COMMIT, then each migration runs in its own transaction, foreign keys ON).
 import { DatabaseSync } from "node:sqlite";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { Db, Deps } from "./workflow.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
-/** Set MIGRATIONS_DIR to the folder holding 001-007; otherwise <repo>/migrations is tried. */
+/** Set MIGRATIONS_DIR to the folder holding 001-008; otherwise <repo>/migrations is tried. */
 const DIRS = [process.env["MIGRATIONS_DIR"] ?? "", `${HERE}../../../migrations/`, "./migrations/"];
 
 export const MIGRATION_FILES = [
@@ -19,6 +19,7 @@ export const MIGRATION_FILES = [
   "005_audit_actor_roles.sql",
   "006_close_acceptance_gaps.sql",
   "007_rejected_order_resolution.sql",
+  "008_auth_accounts.sql",
 ] as const;
 
 export function sqlOf(file: string): string {
