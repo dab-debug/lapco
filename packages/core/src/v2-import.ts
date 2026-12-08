@@ -1,6 +1,6 @@
 import type { BusinessState, DomainError } from "./types.js";
 import { parseMoney } from "./money.js";
-import { isISODate } from "./validation.js";
+import { isISODate } from "@biz/validation";
 
 type LegacyRecord = Record<string, unknown>;
 

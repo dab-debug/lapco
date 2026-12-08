@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseMoney, stockOnDate, validateStockTimeline, invoiceBalance } from "./index.js";
+import { parseMoney, stockOnDate, validateStockTimeline, invoicePaid, invoiceBalance, validatePayment } from "./index.js";
 import { parseISODate as iso } from "./index.js";
 import type { BusinessState, Invoice, Money } from "./types.js";
 
@@ -55,4 +55,74 @@ test("invoice outstanding balance uses separately stored payments", () => {
     createdAt: "", updatedAt: "", revision: 1, status: "posted"
   };
   assert.equal(invoiceBalance(invoice, [{ id: "p1", invoiceId: "i1", date: iso("2026-01-02"), amount: 2500 as Money, method: "cash", paidBy: "", createdAt: "" }]), 7500);
+});
+
+
+test("refund reversals reduce net paid and restore invoice balance", () => {
+  const invoice: Invoice = {
+    id: "refund-invoice",
+    invoiceNumber: "R-1",
+    date: iso("2026-01-01"),
+    customerName: "",
+    lines: [],
+    gross: 10000 as Money,
+    discount: 0 as Money,
+    total: 10000 as Money,
+    createdAt: "",
+    updatedAt: "",
+    revision: 1,
+    status: "posted"
+  };
+
+  const payment = {
+    id: "original-payment",
+    invoiceId: invoice.id,
+    date: iso("2026-01-02"),
+    amount: 10000 as Money,
+    method: "cash" as const,
+    paidBy: "cashier-1",
+    createdAt: ""
+  };
+
+  const reversal = {
+    id: "refund-1",
+    paymentId: payment.id,
+    refundRequestId: "request-1",
+    amount: 3000 as Money,
+    reason: "Damaged goods",
+    reversedBy: "accounts-1",
+    reversedAt: "2026-01-03T10:00:00.000Z"
+  };
+
+  assert.equal(invoicePaid(invoice, [payment], [reversal]), 7000);
+  assert.equal(invoiceBalance(invoice, [payment], [reversal]), 3000);
+
+  const stateWithRefund: BusinessState = {
+    ...state,
+    invoices: [invoice],
+    payments: [payment],
+    paymentReversals: [reversal]
+  };
+
+  const extraPayment = {
+    id: "extra-payment",
+    invoiceId: invoice.id,
+    date: iso("2026-01-04"),
+    amount: 3001 as Money,
+    method: "cash" as const,
+    paidBy: "cashier-1",
+    createdAt: ""
+  };
+
+  assert.deepEqual(validatePayment(stateWithRefund, extraPayment), [
+    "Payment exceeds the outstanding invoice balance."
+  ]);
+
+  assert.deepEqual(
+    validatePayment(stateWithRefund, {
+      ...extraPayment,
+      amount: 3000 as Money
+    }),
+    []
+  );
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { parseISODate } from "./validation.js";
+import { parseISODate } from "@biz/validation";
 import {
   isCanonicalJson,
   validateAuditEventContent,
@@ -17,7 +17,8 @@ import type {
   Sha256,
   SignedMoney,
   UnhashedAuditEvent,
-  ViewerActor
+  ViewerActor,
+  StaffActor
 } from "./audit.js";
 import type { DomainError, Money } from "./types.js";
 
@@ -251,12 +252,28 @@ const common = {
   occurredAt: "t", businessDate: date, correlationId: "c"
 };
 
-test("types: corrections, adjustment reasons and owner-only actors are enforced", () => {
+test("types: correction rules, staff audit actors and owner-only controls are enforced", () => {
+  const manager: StaffActor = {
+    id: "u3",
+    displayName: "Manager",
+    role: "manager"
+  };
+
+  const managerEvent: AuditEvent = {
+    ...common,
+    actor: manager,
+    entityType: "refund-request",
+    action: "refund-approved",
+    before: { status: "pending" },
+    reason: null
+  };
+
   // @ts-expect-error correction-posted requires a correction link
   const missingLink: AuditEvent = { ...common, action: "correction-posted", before: null, reason: "fix" };
   // @ts-expect-error stock-adjustment requires a reason
   const noReason: AuditEvent = { ...common, action: "stock-adjustment", before: null, reason: null };
   // @ts-expect-error a read-only viewer cannot be the actor of an audited mutation
   const viewerActor: AuditEvent = { ...common, actor: viewer, action: "create", before: null, reason: null };
-  void [missingLink, noReason, viewerActor];
+
+  void [managerEvent, missingLink, noReason, viewerActor];
 });

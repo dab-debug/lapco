@@ -1,0 +1,18 @@
+{
+  "name": "@biz/database",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "exports": {
+    "./db": "./src/db.ts",
+    "./migrations": "./src/migrations.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15"
+  }
+}

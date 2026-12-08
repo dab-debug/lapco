@@ -2,7 +2,17 @@ import type { DomainError, ISODate, Money, PaymentMethod } from "./types.js";
 
 /* ---------- Actors ---------- */
 
-export type AuditRole = "owner" | "read-only viewer";
+export type AuditRole =
+  | "owner"
+  | "ceo"
+  | "manager"
+  | "cashier"
+  | "accounts"
+  | "sales"
+  | "worker"
+  | "read-only viewer";
+
+export type StaffAuditRole = Exclude<AuditRole, "owner" | "read-only viewer">;
 
 export interface OwnerActor {
   id: string;
@@ -16,7 +26,13 @@ export interface ViewerActor {
   role: "read-only viewer";
 }
 
-export type AuditActor = OwnerActor | ViewerActor;
+export interface StaffActor {
+  id: string;
+  displayName: string;
+  role: StaffAuditRole;
+}
+
+export type AuditActor = OwnerActor | StaffActor;
 
 /* ---------- Primitives ---------- */
 
@@ -38,7 +54,12 @@ export type AuditEntityType =
   | "payment"
   | "stock-adjustment"
   | "business-day"
-  | "v2-import";
+  | "v2-import"
+  | "order-fulfilment"
+  | "customer-survey"
+  | "dispute"
+  | "refund-request"
+  | "payment-reversal";
 
 export type AuditJson =
   | null
@@ -67,7 +88,7 @@ interface AuditEventBase {
   sequence: number; // starts at 1, no gaps
   previousEventHash: Sha256 | null; // null only for sequence 1
   eventHash: Sha256;
-  actor: OwnerActor;
+  actor: AuditActor;
   entityType: AuditEntityType;
   entityId: string;
   after: AuditSnapshot;
@@ -120,6 +141,18 @@ export type AuditEvent =
       entityType: "business-day";
       before: AuditSnapshot;
       reason: string;
+    })
+  | (AuditEventBase & {
+      action:
+        | "fulfilment-updated"
+        | "survey-recorded"
+        | "dispute-opened"
+        | "refund-requested"
+        | "refund-approved"
+        | "refund-rejected"
+        | "refund-reversed";
+      before: AuditSnapshot | null;
+      reason: string | null;
     });
 
 export type AuditAction = AuditEvent["action"];
@@ -199,6 +232,7 @@ const REASON_REQUIRED: ReadonlySet<AuditAction> = new Set<AuditAction>([
   "stock-adjustment",
   "void",
   "payment-reversed",
+  "refund-reversed",
   "correction-posted",
   "business-day-reopened"
 ]);

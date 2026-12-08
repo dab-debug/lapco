@@ -11,6 +11,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "@biz/validation": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^22.20.7"
   }

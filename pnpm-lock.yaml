@@ -269,10 +269,23 @@ importers:
         version: 22.20.7
 
   packages/core:
+    dependencies:
+      '@biz/validation':
+        specifier: workspace:*
+        version: link:../validation
     devDependencies:
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
+
+  packages/database:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/sync:
     dependencies:
@@ -283,6 +296,31 @@ importers:
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
+
+  packages/validation:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+
+  services/api:
+    dependencies:
+      '@biz/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@biz/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@biz/sync':
+        specifier: workspace:*
+        version: link:../../packages/sync
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.15
 
 packages:
 

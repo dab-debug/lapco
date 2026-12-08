@@ -14,7 +14,8 @@
   "exports": {
     ".": "./src/contracts.ts",
     "./engine": "./src/sync-engine.ts",
-    "./transport": "./src/http-transport.ts"
+    "./transport": "./src/http-transport.ts",
+    "./server": "./src/sync-server.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7"
