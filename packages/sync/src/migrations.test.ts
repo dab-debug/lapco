@@ -33,14 +33,14 @@ function seedRefundData(db: DatabaseSync): void {
 }
 const REFUND_COLS = "id,dispute_id,invoice_id,requested_amount,approved_amount,status,reason,requested_by,requested_at,approved_by,approver_role,approved_at,rejection_reason,created_at,updated_at";
 
-test("all seven migrations apply the way the app applies them, with foreign keys on", () => {
+test("all migrations apply the way the app applies them, with foreign keys on", () => {
   const db = rawDb();
   assert.deepEqual(rows(db, "PRAGMA foreign_key_check"), []);
   assert.deepEqual(rows(db, "PRAGMA integrity_check"), [{ integrity_check: "ok" }]);
 });
 
 test("migrations 006 and 007 survive the app's bundler: no PRAGMA, BEGIN TRANSACTION or COMMIT left inside", () => {
-  for (const file of MIGRATION_FILES.slice(5)) {
+  for (const file of MIGRATION_FILES.slice(5)) { // 006, 007 and the server-only 008
     const raw = sqlOf(file);
     assert.match(raw, /^\s*PRAGMA foreign_keys\s*=\s*ON;\s*BEGIN TRANSACTION;/i, `${file} must start with the standard wrapper`);
     assert.match(raw, /COMMIT;\s*$/i, `${file} must end with COMMIT;`);
@@ -112,3 +112,4 @@ test("a failed migration rolls back completely (nothing half-applied)", () => {
   assert.deepEqual(rows(db, "SELECT name FROM sqlite_master ORDER BY name"), before);
   assert.equal((rows(db, "SELECT id FROM refund_requests") as unknown[]).length, 2);
 });
+

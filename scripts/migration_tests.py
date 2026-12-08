@@ -1,13 +1,13 @@
 import sqlite3, sys
 import os
-# Folder holding 001-005 .sql files: MIGRATIONS_DIR env var, or first command-line argument.
+# Folder holding the 001-008 .sql files: MIGRATIONS_DIR env var, or first command-line argument.
 D=os.environ.get("MIGRATIONS_DIR") or (sys.argv[1] if len(sys.argv)>1 else "./migrations")
 D=D.rstrip("/")+"/"
-FILES=["001_initial_schema.sql","002_integrity_and_sync_triggers.sql","003_order_fulfilment_surveys_disputes_refunds.sql","004_sync_outbox_reliability.sql","005_audit_actor_roles.sql","006_close_acceptance_gaps.sql","007_rejected_order_resolution.sql"]
+FILES=["001_initial_schema.sql","002_integrity_and_sync_triggers.sql","003_order_fulfilment_surveys_disputes_refunds.sql","004_sync_outbox_reliability.sql","005_audit_actor_roles.sql","006_close_acceptance_gaps.sql","007_rejected_order_resolution.sql","008_auth_accounts.sql"]
 def path(f):
     p=D+f
     if not os.path.exists(p):
-        sys.exit("Missing migration file: "+p+"\nSet MIGRATIONS_DIR to the folder containing 001-005.")
+        sys.exit("Missing migration file: "+p+"\nSet MIGRATIONS_DIR to the folder containing 001-008.")
     return p
 def fresh():
     c=sqlite3.connect(":memory:"); c.execute("PRAGMA foreign_keys=ON")
