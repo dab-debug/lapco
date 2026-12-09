@@ -34,3 +34,4 @@ services/api/data/
 *.db
 *.db-wal
 *.db-shm
+docs/product-acceptance-specifications.md
